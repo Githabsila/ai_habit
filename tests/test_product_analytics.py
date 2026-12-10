@@ -451,7 +451,10 @@ def test_quality_reports_coverage_exclusions_and_caveats(fresh):
     assert len(result["excluded"]) == 1 and result["notes"] and result["tracking_since"]
 
 
-def test_quiet_new_features_raise_a_few_calm_signals_not_a_flood(fresh):
+def test_quiet_new_features_raise_a_few_calm_signals_not_a_flood(fresh, monkeypatch):
+    # «Новые» = выпущенные за последние NEW_FEATURE_DAYS дней. Без этой правки тест зависел от даты запуска: после месяца без выпусков
+    # (простой 29.11–10.12) новых функций не оставалось, и он падал (10.12).
+    monkeypatch.setattr(stats, "NEW_FEATURE_DAYS", 3650)
     for _ in range(10):
         active(make_user(3), 0)
     signals = [s for s in stats.signals()["items"] if s["key"].startswith("low_adoption")]

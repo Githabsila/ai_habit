@@ -308,6 +308,12 @@ async def main():
     print("=" * 50 + "\n")
     logger.info("🚀 Бот успешно запущен")
 
+    # Компенсация простоя (db/downtime.py): переменная COMPENSATE_DOWNTIME="ГГГГ-ММ-ДД:дни" — один раз дарит дни тем, у кого доступ
+    # закончился, пока сервер стоял. Фоном: запуск бота не ждёт рассылки уведомлений.
+    if os.getenv("COMPENSATE_DOWNTIME", "").strip():
+        from db.downtime import run_on_start as _compensate_downtime
+        asyncio.create_task(_compensate_downtime(bot, os.getenv("COMPENSATE_DOWNTIME")))
+
     # --- ЗАПУСК ПОЛЛИНГА ---
     try:
         await dp.start_polling(bot)
